@@ -91,6 +91,18 @@ These apps need a one-time launch + settings before they're useful.
   GitHub, Brew, Color Picker, Calculator
 - Pro tip: Window Management replaces Rectangle for free
 
+### Rectangle (window snapping — fallback if Raycast WM not configured)
+- Brewfile installs the cask. Grant Accessibility permission on first launch.
+- Enable launch-at-login (two belt-and-suspenders paths, do both):
+  1. Rectangle → Preferences → ✓ **Launch on login** (app's own SMAppService entry — survives app updates cleanly)
+  2. One-shot login-items add (covers the case where #1 wasn't checked yet):
+     ```bash
+     osascript -e 'tell application "System Events" to make login item at end with properties {path:"/Applications/Rectangle.app", hidden:true}'
+     ```
+     `hidden:true` → launches in background, menu-bar only, no dock bounce / window on login.
+- Verify: `osascript -e 'tell application "System Events" to get the name of every login item'` should list `Rectangle`.
+- Login Items are managed by `SMAppService` on Sonoma+ and can't be written from `defaults` — the `osascript` above is the only scriptable path.
+
 ### Warp / iTerm2
 - Sign in (Warp); apply your colorscheme + font (Fira Code Nerd Font)
 - Source your shell config: `source ~/.zshrc`
